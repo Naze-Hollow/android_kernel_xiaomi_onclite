@@ -1429,8 +1429,17 @@ static int fts_ts_probe(struct i2c_client *client, const struct i2c_device_id *i
 	}
 
 	//add lockdowninfo by likang @20171010
-	fts_LockDownInfo_get(client,ts_data->tp_lockdown_info_temp);
-	printk("[FTS][tp_lockdown_info] lockdown=%s\n", ts_data->tp_lockdown_info_temp);
+	/*
+	 * The lockdown/project code is only exposed through the debug sysfs
+	 * attribute tp_lock_down_info. Reading it puts the controller into
+	 * upgrade mode and retries the bootloader ID read FTS_UPGRADE_LOOP
+	 * (30) times when the controller does not answer (observed on
+	 * onclite: "Step 3: CTPM ID,ID1 = 0x2e,ID2 = 0x0", ~10s). This runs
+	 * in the built-in driver's probe, i.e. inside do_initcalls(), so
+	 * userspace cannot start until it finishes, and it can leave the
+	 * controller in the upgrade state. Leave tp_lockdown_info_temp zeroed
+	 * instead; the sysfs attribute can still be written from userspace.
+	 */
 	//end by likang @20171010
 
 #ifdef SUPPORT_READ_TP_VERSION
