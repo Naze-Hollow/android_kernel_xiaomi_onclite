@@ -183,9 +183,12 @@
 
 /********************** Upgrade ****************************/
 /*
- * auto upgrade, please keep enable
+ * Auto upgrade is disabled on onclite: the FT5446 never enters the
+ * pramboot/bootloader (the boot log repeats "read boot id:0x2e00" then
+ * "fw not in bootloader, fail"), so the work queued from probe only burns
+ * CPU and I2C time for ~1.5s on every boot and always fails.
  */
-#define FTS_AUTO_UPGRADE_EN                     1
+#define FTS_AUTO_UPGRADE_EN                     0
 
 /*
  * auto upgrade for lcd cfg
